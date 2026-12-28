@@ -1,20 +1,11 @@
-<!---
-
-This file is used to generate your project datasheet. Please fill in the information below and delete any unused
-sections.
-
-You can also include images in this folder and reference them in the markdown. Each image must be less than
-512 kb in size, and the combined size of all images must be less than 1 MB.
--->
-
 ## How it works
 
-Explain how your project works
+A programmable four-pin sequencer executes 16-bit instructions loaded into a 256-word program store. It supports output and output-enable control, sampling, receive shifts, delays, branches, and controlled halt. See [architecture.md](architecture.md) for the complete instruction encoding.
 
 ## How to test
 
-Explain how to use your project
+Enable the design and assert reset. Set the command on uio[7:6] and host data on ui[7:0]: 01 sets the address, 10 loads the low byte, 11 writes the high byte. Pulse uio[5] with command 00 to start. uio[4] indicates busy; uo returns receive data or, when idle and ui[0] is high, status. Run the repository test suite for directed examples.
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+A host controller or testbench provides the clock and loads program words. External pull-ups are necessary for open-drain use; electrical interoperability is not yet verified.
