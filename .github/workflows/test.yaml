@@ -11,7 +11,7 @@ jobs:
 
       - name: Install iverilog
         shell: bash
-        run: sudo apt-get update && sudo apt-get install -y iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog yosys
 
       # Set Python up and install cocotb
       - name: Setup python
@@ -22,6 +22,9 @@ jobs:
       - name: Install Python packages
         shell: bash
         run: pip install -r test/requirements.txt
+
+      - name: Directed RTL and synthesis checks
+        run: bash verify.sh
 
       - name: Run tests
         run: |
@@ -46,3 +49,4 @@ jobs:
             test/tb.fst
             test/results.xml
             test/output/*
+
