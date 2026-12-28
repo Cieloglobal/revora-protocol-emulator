@@ -1,0 +1,7 @@
+PASS 256 UART TX byte waveform cases
+PASS 1536 I2C write waveform / scripted ACK cases
+PASS 512 UART RX reference cases including framing errors
+PASS 1536 I2C read reference cases including address NACK
+PASS 1024 SPI mode-0 TX/RX reference-model cases
+BLOCKED: Icarus Verilog not installed
+Verification exit code: 2
