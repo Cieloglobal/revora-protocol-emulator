@@ -3,6 +3,7 @@
 module engine(input wire clk, reset, start, load, input wire [7:0] addr,
  input wire [15:0] instruction, input wire [3:0] pins_in,
  output reg [3:0] pins_out, pins_oe, sampled, output reg busy, output reg error, output reg [7:0] received);
+ integer slot;
  reg [15:0] program_mem [0:255];
  reg [7:0] pc;
  reg [255:0] valid;
@@ -10,7 +11,13 @@ module engine(input wire clk, reset, start, load, input wire [7:0] addr,
  reg [11:0] delay_count;
  wire [15:0] op = program_mem[pc];
  always @(posedge clk) begin
- if(reset) begin valid<=0; watchdog<=0; pc<=0; delay_count<=0; busy<=0; error<=0; pins_out<=0; pins_oe<=0; sampled<=0; received<=0; end
+ if(reset) begin
+   // Clear the instruction data as well as the validity bitmap so that
+   // unwritten words cannot propagate X through the mapped read mux.
+   for (slot=0; slot<256; slot=slot+1) begin
+     program_mem[slot] <= 16'h0000;
+   end
+   valid<=0; watchdog<=0; pc<=0; delay_count<=0; busy<=0; error<=0; pins_out<=0; pins_oe<=0; sampled<=0; received<=0; end
  else if(!busy) begin
  if(load) begin program_mem[addr]<=instruction; valid[addr]<=1; end
  else if(start && valid[0]) begin watchdog<=0; pc<=0; delay_count<=0; error<=0; received<=0; sampled<=0; pins_out<=0; pins_oe<=0; busy<=1; end
@@ -33,7 +40,7 @@ module engine(input wire clk, reset, start, load, input wire [7:0] addr,
  4'ha: begin error<=1; busy<=0; pins_oe<=0; end
  4'h7: received<={received[6:0],pins_in[op[1:0]]};
  4'h5: pc<=op[7:0];
- 4'h6: if((pins_in & op[7:4])== (op[11:8] & op[7:4])) pc<=op[3:0];
+ 4'h6: if((pins_in & op[7:4])== (op[11:8] & op[7:4])) pc<={4'b0000,op[3:0]};
  default: begin error<=1; busy<=0; pins_oe<=0; end
  endcase
  end
